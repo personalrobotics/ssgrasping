@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+ssrobot's pin moves to 402b9c2, after personalrobotics/ssrobot#290: a full open or
+close is checked at its own end even when the fingers are already at or past it. At
+66845ec, a full open whose fingers rested a little past their declared open end was
+checked at the closed end, and refused when closed fingers would touch the object (the
+first open of Geodude's catalog seed 3031, personalrobotics/geodude#289).
+
 The gripper is checked by ssrobot's own check, not a copy of it
 (personalrobotics/ssgrasping#63). ssrobot's pin moves to 66845ec, after
 personalrobotics/ssrobot#269, which refuses a gripper command reaching `ctx.submit`
