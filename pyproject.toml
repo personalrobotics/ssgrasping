@@ -14,7 +14,7 @@ authors = [{ name = "Siddhartha Srinivasa" }]
 # Neutral contracts only: no simulator, planner, viewer, or robot package. ssrobot is not
 # on an index yet, so it is pinned to a commit.
 dependencies = [
-    "ssrobot @ git+https://github.com/personalrobotics/ssrobot@f0827bff1bc3a0fcec6c252cae0834cb6d986274",
+    "ssrobot @ git+https://github.com/personalrobotics/ssrobot@c012b5cea765e1f6f8ebce6e9bb5b6920490ad14",
 ]
 
 [project.optional-dependencies]
@@ -30,7 +30,7 @@ sstsr = ["sstsr>=4.2,<5", "numpy>=1.26", "scipy>=1.14"]
 dev = [
     "ssgrasping[sstsr]",
     "mujoco",  # imported by tests; pinned by the lock, as ssrobot[mujoco] requires it
-    "ssrobot[mujoco,planning] @ git+https://github.com/personalrobotics/ssrobot@f0827bff1bc3a0fcec6c252cae0834cb6d986274",
+    "ssrobot[mujoco,planning] @ git+https://github.com/personalrobotics/ssrobot@c012b5cea765e1f6f8ebce6e9bb5b6920490ad14",
     "geodude-assets @ git+https://github.com/personalrobotics/geodude_assets@9b53f79af2dd68a6eb14a41afde77c989a99c5dc",
     "ada-assets @ git+https://github.com/personalrobotics/ada_assets@fe6e46b26d2cac7943b08be549454e598b06f91e",
     "mypy>=1.13",
