@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+ssrobot now comes from PyPI: the dependency is `ssrobot>=0.1.0,<0.2` instead of a Git
+commit, and the lock takes ssrobot 0.1.0, the release checked against this package
+(personalrobotics/ssgrasping#62). A 0.x minor release of ssrobot may change its
+provisional names, so the range stops before 0.2.
+
 ssrobot's pin moves to 402b9c2, after personalrobotics/ssrobot#290: a full open or
 close is checked at its own end even when the fingers are already at or past it. At
 66845ec, a full open whose fingers rested a little past their declared open end was
