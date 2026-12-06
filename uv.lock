@@ -1001,7 +1001,7 @@ dev = [
 requires-dist = [
     { name = "numpy", marker = "extra == 'sstsr'", specifier = ">=1.26" },
     { name = "scipy", marker = "extra == 'sstsr'", specifier = ">=1.14" },
-    { name = "ssrobot", git = "https://github.com/personalrobotics/ssrobot?rev=c012b5cea765e1f6f8ebce6e9bb5b6920490ad14" },
+    { name = "ssrobot", specifier = ">=0.1.0,<0.2" },
     { name = "sstsr", marker = "extra == 'sstsr'", specifier = ">=4.2,<5" },
 ]
 provides-extras = ["sstsr"]
@@ -1015,7 +1015,7 @@ dev = [
     { name = "pytest", specifier = ">=8.3" },
     { name = "ruff", specifier = ">=0.8" },
     { name = "ssgrasping", extras = ["sstsr"] },
-    { name = "ssrobot", extras = ["mujoco", "planning"], git = "https://github.com/personalrobotics/ssrobot?rev=c012b5cea765e1f6f8ebce6e9bb5b6920490ad14" },
+    { name = "ssrobot", extras = ["mujoco", "planning"], specifier = ">=0.1.0,<0.2" },
 ]
 
 [[package]]
@@ -1052,8 +1052,12 @@ wheels = [
 
 [[package]]
 name = "ssrobot"
-version = "0.0.0"
-source = { git = "https://github.com/personalrobotics/ssrobot?rev=c012b5cea765e1f6f8ebce6e9bb5b6920490ad14#c012b5cea765e1f6f8ebce6e9bb5b6920490ad14" }
+version = "0.1.0"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/6e/46/ab9fc98b4fe69d90880f53c8384b57a8a512667a98f4026d6a582c18dc3c/ssrobot-0.1.0.tar.gz", hash = "sha256:d3b0aa8cb89bb771e337482b34aa17b496c0e2cb94e3055551e6277c3d91a62f", size = 1202292, upload-time = "2026-12-06T21:12:11.484Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/b7/ef/1547245afb1efc67c8eef21dfc1080e9a776910b6f9ef85eeab88641455d/ssrobot-0.1.0-py3-none-any.whl", hash = "sha256:639115be7097b8ca662e62c019368b991474e61488be8040d09a2999407f9f58", size = 288620, upload-time = "2026-12-06T21:12:09.987Z" },
+]
 
 [package.optional-dependencies]
 mujoco = [
