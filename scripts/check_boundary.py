@@ -106,7 +106,8 @@ def main() -> int:
         failures.append(f"ssgrasping was imported from the checkout: {location}")
     every = list(requires("ssgrasping") or [])
     declared = [r.split(";")[0].strip() for r in every if _marker_extra(r) is None]
-    names = sorted({r.split("@")[0].split("[")[0].strip().lower() for r in declared})
+    # A requirement's name ends at its extras, version specifier, or URL.
+    names = sorted({re.split(r"[\s\[<>=!~;@]", r.strip(), maxsplit=1)[0].lower() for r in declared})
     for name in names:
         if name not in ALLOWED_REQUIREMENTS:
             failures.append(f"the distribution requires {name}")
