@@ -61,6 +61,8 @@ jobs:
       - run: uv run ruff check .
       - run: uv run mypy
       - run: uv run python scripts/check_boundary.py --require-extra sstsr
+      # Every exported name is classified in the README, and its example type-checks.
+      - run: uv run python scripts/check_public_api.py --typecheck
       - run: uv run pytest
       - name: The README's grasp example runs and succeeds
         run: |
