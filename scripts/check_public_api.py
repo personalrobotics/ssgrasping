@@ -93,7 +93,7 @@ def main() -> int:
     ssgrasping = importlib.import_module("ssgrasping")
     origin = Path(ssgrasping.__file__ or "").resolve()
     problems: list[str] = []
-    if args.installed and origin.is_relative_to(ROOT):
+    if args.installed and origin.is_relative_to(ROOT / "src"):  # a venv may sit in ROOT
         problems.append(f"ssgrasping imported from the checkout ({origin}), not a wheel")
     exported = sorted(ssgrasping.__all__)
     duplicated = sorted({n for n in top if top.count(n) > 1})
