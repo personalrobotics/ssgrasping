@@ -20,6 +20,7 @@ uv run ruff check .
 uv run mypy
 uv run pytest
 uv run python scripts/check_boundary.py
+uv run python scripts/check_public_api.py --typecheck
 ```
 
 CI also builds the sdist and wheel once, checks the wheel's long description as PyPI

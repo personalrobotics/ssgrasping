@@ -325,6 +325,7 @@ package beyond ssrobot's:
 
 ```python
 import math
+from collections.abc import Sequence
 
 import ssrobot.demo
 from sscbirrt import CBiRRTConfig
@@ -363,7 +364,7 @@ profile = GraspingProfile(
 )
 
 
-def top_grasps(primitive, strategies):
+def top_grasps(primitive: Primitive, strategies: Sequence[str]) -> list[RegionTemplate]:
     """Grasps of a box from above: the hand's z down the box's -z, centred on the box,
     its fingers closing across the box's y (yaw 0 and 180 degrees) or x (90 and 270)."""
     if primitive.kind != "box":
@@ -372,7 +373,7 @@ def top_grasps(primitive, strategies):
         return []
     identity = Pose(position=(0.0, 0.0, 0.0), quat_wxyz=(1.0, 0.0, 0.0, 0.0))
     exact = ((0.0, 0.0),) * 3
-    templates = []
+    templates: list[RegionTemplate] = []
     for degrees in (0, 90, 180, 270):
         half = math.radians(degrees) / 2  # Rz(yaw) @ Rx(pi): the hand upside down
         down = Pose(position=(0.0, 0.0, 0.0), quat_wxyz=(0.0, math.cos(half), math.sin(half), 0.0))
@@ -538,6 +539,22 @@ attachment monitor tolerates the can swinging between the pads as the arm accele
 Each test writes a deterministic evidence artifact under `artifacts/` and documents how
 to reproduce it. A skill counts as robot-neutral once it has been demonstrated on both
 Geodude and ADA.
+
+## Stability before 1.0
+
+Each public name is in one class. The class says what a 0.x minor release may change.
+The public names are those `ssgrasping` exports (its `__all__`) and, with the `sstsr`
+extra, those `ssgrasping.sstsr` exports. Every other name is internal: it may change in
+any release, unannounced.
+
+| Class | Names | A minor release may |
+| --- | --- | --- |
+| **Supported** | The skills and how they run: `grasp`, `place`, `drop`, `run_skill`, `SkillExecution`, `GraspSpec`, `PlaceSpec`, `DropSpec`. Their results: `SkillResult`, `SkillState`, `Stage`, `Evidence`, `Reason`. Object geometry and grasp regions: `GraspObject`, `GraspRegion`, `Primitive`, `GraspingProfile`, `TemplateSource`, `RegionTemplate`, `UnsupportedPrimitive`, `grasp_regions`, `GraspRegions`, `RegionCandidates`, `GeometryReason` | change a name's behaviour or signature only after deprecating it for one minor release: the old form keeps working and warns (`DeprecationWarning`), and the changelog names its replacement |
+| **Provisional** | Transition estimates (#28): `Transition`, `TransitionOutcome`, `TransitionEstimate`, `TransitionEvaluation`, `EstimateReason`, `Observed`, `Criterion`. Planning ahead and racing: `Lookahead`, `Candidate`, `Candidates`, `Selection`, `run_together`. Landing (#36): `LandingSpec`, `landing`. The gripper contact query: `obstructing`, `Ends`. The adapter that the sstsr extra installs: `sstsr.SstsrTemplates`, `sstsr.profile`, `sstsr.pose`, `sstsr.matrix`, `sstsr.REGISTRY_KEYS` | change it without deprecation; the changelog says how |
+
+A failure's `Reason` and its cause's vocabulary (see [Why a stage failed](#why-a-stage-failed))
+are part of their stage's contract. A supported result may carry provisional values,
+such as a stage's transition estimates: those values follow their own class.
 
 ## Related packages
 

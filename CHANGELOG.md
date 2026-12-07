@@ -5,6 +5,16 @@ limitations; the release report repeats them with the exact artifacts they apply
 
 ## Unreleased
 
+The README's *Stability before 1.0* classifies every public name as supported or
+provisional, and says what a 0.x minor release may change in each
+(personalrobotics/ssgrasping#62). The skills, their specs and results, and object
+geometry and grasp regions are supported. Transition estimates, planning ahead and
+racing, landing, `obstructing`, and the `ssgrasping.sstsr` adapter are provisional.
+`scripts/check_public_api.py` checks the table against `__all__`, and type-checks the
+README's box example with `mypy --strict` against the installed package. CI runs it from
+the checkout and from the built wheel, a release from the wheel and the sdist, and the
+release report records each result. That example's template source is now annotated.
+
 The README opens its examples with a grasp and lift that runs from a clean install, with
 no checkout: a 5 cm box on ssrobot's UR5-like example arm (ssrobot 0.1.1's
 `ssrobot.demo.example_files("ur5_like")`), with a hand-written `GraspingProfile` and
