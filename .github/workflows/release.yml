@@ -93,17 +93,20 @@ jobs:
           uv venv --no-project clean-sdist-example
           uv pip install --python clean-sdist-example "$s" "ssrobot[mujoco,planning]>=0.1.1,<0.2"
           uv pip list --python clean-sdist-example
+          uv venv --no-project clean-sdist-api
+          uv pip install --python clean-sdist-api "${s}[sstsr]" "ssrobot[mujoco,planning]>=0.1.1,<0.2" "mypy==2.4.0"
       - name: Checks from the installed sdist
         run: |
           out=artifacts/sdist-check
           clean-sdist/bin/python scripts/check_boundary.py --installed --report "$out/boundary.json"
           clean-sdist-sstsr/bin/python scripts/check_boundary.py --installed --require-extra sstsr --report "$out/boundary-sstsr.json"
+          clean-sdist-api/bin/python scripts/check_public_api.py --installed --typecheck --report "$out/public-api.json"
           status=0
           python3 scripts/release/readme_example.py clean-sdist-example/bin/python "$RUNNER_TEMP/readme-example" || status=$?
           cp -R "$RUNNER_TEMP/readme-example" "$out/readme-example"
           [ "$status" = 0 ] || exit "$status"
           s=$(cd dist && ls *.tar.gz)
-          printf '{"sdist": {"sdist": "%s", "sha256": "%s"}, "python": "%s", "checks": ["boundary", "boundary-sstsr", "readme-example"]}\n' \
+          printf '{"sdist": {"sdist": "%s", "sha256": "%s"}, "python": "%s", "checks": ["boundary", "boundary-sstsr", "public-api", "readme-example"]}\n' \
             "$s" "$(sha256sum "dist/$s" | cut -d' ' -f1)" "$(clean-sdist/bin/python -c 'import platform; print(platform.python_version())')" > "$out/sdist.json"
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         if: always()

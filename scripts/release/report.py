@@ -7,7 +7,7 @@ writes them). Reads VERSION, TAG, and INDEX (the guard's decision) and GitHub's 
 variables from the environment. Refuses unless every check that installed ssgrasping
 installed the wheel or sdist that will be uploaded, and each check reported and passed.
 The report names the source commit, the artifacts and their hashes, the declared
-dependencies and the versions each check installed, the boundary reports, the README
+dependencies and the versions each check installed, the boundary reports, the public API checks, the README
 example's output, the resolution on each supported Python, and the known limitations
 from CHANGELOG.md. Standard library only.
 """
@@ -53,6 +53,13 @@ def _example(where: str, report: dict[str, Any]) -> dict[str, Any]:
     return report
 
 
+def _api(where: str, report: dict[str, Any]) -> dict[str, Any]:
+    typecheck = report.get("typecheck", {})
+    if report["problems"] or not typecheck.get("ok"):
+        raise SystemExit(f"{where}: the public API check failed: {report['problems']}")
+    return report
+
+
 def _limitations(version: str, index: str) -> tuple[str, list[str]]:
     """The changelog section's heading, and the bullets under its "Known limitations".
 
@@ -91,6 +98,7 @@ def main(artifacts_dir: str, out: str) -> None:
     wheel_checks = {
         "boundary": _boundary("the wheel", _load(installed / "boundary.json")),
         "boundary_sstsr": _boundary("the wheel [sstsr]", _load(installed / "boundary-sstsr.json")),
+        "public_api": _api("the wheel", _load(installed / "public-api.json")),
         "readme_example": _example(
             "the wheel", _load(installed / "readme-example" / "readme-example.json")
         ),
@@ -103,6 +111,7 @@ def main(artifacts_dir: str, out: str) -> None:
         "python": sdist_check["python"],
         "boundary": _boundary("the sdist", _load(checked / "boundary.json")),
         "boundary_sstsr": _boundary("the sdist [sstsr]", _load(checked / "boundary-sstsr.json")),
+        "public_api": _api("the sdist", _load(checked / "public-api.json")),
         "readme_example": _example(
             "the sdist", _load(checked / "readme-example" / "readme-example.json")
         ),
