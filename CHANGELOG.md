@@ -3,7 +3,7 @@
 Each release's changes to the public surface. A release's section names its known
 limitations; the release report repeats them with the exact artifacts they apply to.
 
-## 0.1.0 — Unreleased
+## 0.1.0 — 2026-12-07
 
 The release report records ADA's bare-hand grasp and lift (#47) as second-robot
 evidence, from the tests each supported Python ran on the release's commit, and refuses
