@@ -1,5 +1,8 @@
 # Changelog
 
+Each release's changes to the public surface. A release's section names its known
+limitations; the release report repeats them with the exact artifacts they apply to.
+
 ## Unreleased
 
 The README opens its examples with a grasp and lift that runs from a clean install, with
@@ -272,3 +275,23 @@ the collider is fixed (#36).
 - `Lookahead.rest_wait_ns` is renamed `rest_timeout_ns`, and its default rises from
   500 ms to 2 s (`REST_TIMEOUT_NS`). A continuation now watches its arm's joints for
   rest instead of retrying ssrobot's gate each tick.
+
+### Known limitations
+
+- Simulation only: the skills are demonstrated in MuJoCo, and are checked on Linux x86-64
+  with Python 3.11 to 3.13. Physical robots, perception, and learned policies are not
+  supported; they depend on ssrobot's hardware runtimes and policy execution.
+- On ADA, only `grasp` and its lift are demonstrated, on the bare-hand package in open
+  space, with `acquired` and `retained` unobserved (#47). `place` and `drop` are not
+  supported: the planner's held geometry is not conservative once the JACO2 seats the
+  object in its palm (personalrobotics/ssrobot#242).
+- `placed` and `landed` are recorded `unobserved`; the simulator's privileged poses score
+  them only as evaluations, never as evidence. Transition estimates for `acquired` and
+  `released` are planned (#28).
+- A gripper command is checked only where the fingers end, not along their sweep.
+- `landing` waits a fixed `land_ns`, not for observed rest: in MuJoCo a cylinder lying on
+  a bin's floor never comes to rest (google-deepmind/mujoco#3748, #36).
+- Recovery from a failed stage is the application's: a skill stops and reports the
+  object's state conservatively.
+- The API is provisional before 1.0: a 0.x minor release may change it without
+  deprecation.

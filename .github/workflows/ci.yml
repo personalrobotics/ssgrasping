@@ -4,11 +4,42 @@ on:
   pull_request:
   push:
     branches: [main]
+  # The release workflow runs these same jobs on the commit it releases, then publishes
+  # the dist artifact they verified.
+  workflow_call:
 
 permissions:
   contents: read
 
 jobs:
+  build:
+    # The sdist, and the wheel built from it, exactly once. Every job below that installs
+    # ssgrasping installs these files, and a release publishes them.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: astral-sh/setup-uv@c18668ad3cf93ea998bef934396af7bb5c839dc7 # v10.2.0
+        with:
+          version: "0.12.15"
+          python-version: "3.11"
+      - name: Build the sdist and the wheel from it
+        run: |
+          uv build --out-dir dist
+          (cd dist && sha256sum * > SHA256SUMS && cat SHA256SUMS)
+      - name: The README as PyPI shows it
+        run: uv run --no-project --with "readme-renderer[md]==44.0" python scripts/release/check_readme.py dist . artifacts/readme/readme.json
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: dist
+          path: dist/
+          if-no-files-found: error
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        if: always()
+        with:
+          name: readme
+          path: artifacts/readme/
+          if-no-files-found: error
+
   check:
     runs-on: ubuntu-latest
     env:
@@ -46,43 +77,47 @@ jobs:
 
   wheel:
     # The built wheel, alone in a clean environment: it installs, imports, and loads no
-    # simulator, planner, viewer, or robot package. The wheel that passes is retained.
+    # simulator, planner, viewer, or robot package. Its reports are retained.
+    needs: build
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: astral-sh/setup-uv@c18668ad3cf93ea998bef934396af7bb5c839dc7 # v10.2.0
         with:
           python-version: "3.11"
-      - run: uv build --out-dir dist
+      - uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
+        with:
+          name: dist
+          path: dist/
+      - name: The built files, exactly
+        run: (cd dist && sha256sum -c SHA256SUMS)
+      - name: The wheel these checks install
+        run: |
+          mkdir -p artifacts/installed-wheel
+          w=$(cd dist && ls *.whl)
+          printf '{"wheel": "%s", "sha256": "%s"}\n' "$w" "$(sha256sum "dist/$w" | cut -d' ' -f1)" > artifacts/installed-wheel/installed-wheel.json
       - run: uv venv --no-project clean
       - run: uv pip install --python clean dist/*.whl
       - run: uv pip list --python clean
-      - run: clean/bin/python scripts/check_boundary.py --installed --report dist/boundary.json
+      - run: clean/bin/python scripts/check_boundary.py --installed --report artifacts/installed-wheel/boundary.json
       # The same wheel with the sstsr extra: the adapter imports tsr and nothing else forbidden.
       - run: uv venv --no-project clean-sstsr
       - run: uv pip install --python clean-sstsr "$(ls dist/*.whl)[sstsr]"
-      - run: clean-sstsr/bin/python scripts/check_boundary.py --installed --require-extra sstsr --report dist/boundary-sstsr.json
+      - run: clean-sstsr/bin/python scripts/check_boundary.py --installed --require-extra sstsr --report artifacts/installed-wheel/boundary-sstsr.json
       # The README's box example, from the same wheel and ssrobot's integrations from PyPI,
       # run outside the checkout: its output must be exactly the one the README states.
       - name: The README's box example runs from the installed wheel
         run: |
           uv venv --no-project clean-example
           uv pip install --python clean-example "$(ls dist/*.whl)" "ssrobot[mujoco,planning]>=0.1.1,<0.2"
-          uv pip list --python clean-example > dist/readme-example-packages.txt
-          mkdir "$RUNNER_TEMP/example"
-          section() { sed -n '/^## Grasping a box/,/^## /p' README.md | sed -n "/^\`\`\`$1\$/,/^\`\`\`\$/{p;/^\`\`\`\$/q;}" | sed '1d;$d'; }
-          section python > "$RUNNER_TEMP/example/example.py"
-          section text > "$RUNNER_TEMP/example/expected.txt"
-          (cd "$RUNNER_TEMP/example" && "$GITHUB_WORKSPACE/clean-example/bin/python" -I example.py > output.txt)
-          cp "$RUNNER_TEMP/example/output.txt" dist/readme-example.txt
-          diff "$RUNNER_TEMP/example/expected.txt" dist/readme-example.txt
+          uv pip list --python clean-example
+          status=0
+          python3 scripts/release/readme_example.py clean-example/bin/python "$RUNNER_TEMP/readme-example" || status=$?
+          cp -R "$RUNNER_TEMP/readme-example" artifacts/installed-wheel/readme-example
+          exit "$status"
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        if: always()
         with:
           name: installed-wheel
-          path: |
-            dist/*.whl
-            dist/boundary.json
-            dist/boundary-sstsr.json
-            dist/readme-example.txt
-            dist/readme-example-packages.txt
+          path: artifacts/installed-wheel/
           if-no-files-found: error
