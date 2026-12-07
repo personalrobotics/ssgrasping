@@ -7,9 +7,9 @@ writes them). Reads VERSION, TAG, and INDEX (the guard's decision) and GitHub's 
 variables from the environment. Refuses unless every check that installed ssgrasping
 installed the wheel or sdist that will be uploaded, and each check reported and passed.
 The report names the source commit, the artifacts and their hashes, the declared
-dependencies and the versions each check installed, the boundary reports, the public API checks, the README
-example's output, the resolution on each supported Python, and the known limitations
-from CHANGELOG.md. Standard library only.
+dependencies and the versions each check installed, the boundary reports, the public API
+checks, the README example's output, the resolution on each supported Python, and the
+known limitations from CHANGELOG.md. Standard library only.
 """
 
 from __future__ import annotations
