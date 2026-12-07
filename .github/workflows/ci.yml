@@ -62,6 +62,20 @@ jobs:
       - run: uv venv --no-project clean-sstsr
       - run: uv pip install --python clean-sstsr "$(ls dist/*.whl)[sstsr]"
       - run: clean-sstsr/bin/python scripts/check_boundary.py --installed --require-extra sstsr --report dist/boundary-sstsr.json
+      # The README's box example, from the same wheel and ssrobot's integrations from PyPI,
+      # run outside the checkout: its output must be exactly the one the README states.
+      - name: The README's box example runs from the installed wheel
+        run: |
+          uv venv --no-project clean-example
+          uv pip install --python clean-example "$(ls dist/*.whl)" "ssrobot[mujoco,planning]>=0.1.1,<0.2"
+          uv pip list --python clean-example > dist/readme-example-packages.txt
+          mkdir "$RUNNER_TEMP/example"
+          section() { sed -n '/^## Grasping a box/,/^## /p' README.md | sed -n "/^\`\`\`$1\$/,/^\`\`\`\$/{p;/^\`\`\`\$/q;}" | sed '1d;$d'; }
+          section python > "$RUNNER_TEMP/example/example.py"
+          section text > "$RUNNER_TEMP/example/expected.txt"
+          (cd "$RUNNER_TEMP/example" && "$GITHUB_WORKSPACE/clean-example/bin/python" -I example.py > output.txt)
+          cp "$RUNNER_TEMP/example/output.txt" dist/readme-example.txt
+          diff "$RUNNER_TEMP/example/expected.txt" dist/readme-example.txt
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:
           name: installed-wheel
@@ -69,4 +83,6 @@ jobs:
             dist/*.whl
             dist/boundary.json
             dist/boundary-sstsr.json
+            dist/readme-example.txt
+            dist/readme-example-packages.txt
           if-no-files-found: error

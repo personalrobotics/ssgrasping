@@ -30,7 +30,7 @@ sstsr = ["sstsr>=4.2,<5", "numpy>=1.26", "scipy>=1.14"]
 dev = [
     "ssgrasping[sstsr]",
     "mujoco",  # imported by tests; pinned by the lock, as ssrobot[mujoco] requires it
-    "ssrobot[mujoco,planning]>=0.1.0,<0.2",
+    "ssrobot[mujoco,planning]>=0.1.1,<0.2",
     "geodude-assets @ git+https://github.com/personalrobotics/geodude_assets@9b53f79af2dd68a6eb14a41afde77c989a99c5dc",
     "ada-assets @ git+https://github.com/personalrobotics/ada_assets@fe6e46b26d2cac7943b08be549454e598b06f91e",
     "mypy>=1.13",

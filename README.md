@@ -309,6 +309,125 @@ The prefix is a search policy rather than a proof. When every transfer seed fail
 candidate, no other pregrasp is tried, which bounds the work but means that a different
 pregrasp might in principle have succeeded.
 
+## Grasping a box
+
+ssgrasping and ssrobot's MuJoCo and planning integrations install from PyPI:
+
+```sh
+pip install ssgrasping "ssrobot[mujoco,planning]>=0.1.1"
+```
+
+ssrobot ships a six-joint example arm with UR5's kinematics and a parallel gripper, by a
+table with a 5 cm box on it. The following example describes the box at its observed
+pose, names the arm's hand in a `GraspingProfile`, writes the hand's grasps from above
+as a `TemplateSource`, and grasps and lifts the box. It needs no checkout and no robot
+package beyond ssrobot's:
+
+```python
+import math
+
+import ssrobot.demo
+from sscbirrt import CBiRRTConfig
+from ssrobot import Pose, RobotContext, load_package
+from ssrobot.mujoco import MujocoRuntime
+from ssrobot.planning import CBiRRT
+
+from ssgrasping import (
+    GraspingProfile,
+    GraspObject,
+    GraspRegion,
+    Primitive,
+    RegionTemplate,
+    UnsupportedPrimitive,
+    grasp,
+    grasp_regions,
+    run_skill,
+)
+
+SIDE = 0.05  # the box's edge, in metres
+
+package_dir, scene = ssrobot.demo.example_files("ur5_like")
+package = load_package(package_dir)
+runtime = MujocoRuntime(package, scene=scene)
+planner = CBiRRT.from_package(package, "arm", config=CBiRRTConfig(edge_resolution=0.01))
+checker = CBiRRT.from_package(
+    package, "arm", config=CBiRRTConfig(edge_resolution=0.01, max_iterations=300)
+)
+profile = GraspingProfile(
+    hand="parallel_gripper_8cm",
+    manipulator="arm",
+    end_effector="hand",
+    gripper="gripper",
+    opening_channel="gripper_opening",
+    max_aperture_m=0.08,
+)
+
+
+def top_grasps(primitive, strategies):
+    """Grasps of a box from above: the hand's z down the box's -z, centred on the box,
+    its fingers closing across the box's y (yaw 0 and 180 degrees) or x (90 and 270)."""
+    if primitive.kind != "box":
+        raise UnsupportedPrimitive(f"no {primitive.kind} grasps for this hand")
+    if "top" not in strategies:
+        return []
+    identity = Pose(position=(0.0, 0.0, 0.0), quat_wxyz=(1.0, 0.0, 0.0, 0.0))
+    exact = ((0.0, 0.0),) * 3
+    templates = []
+    for degrees in (0, 90, 180, 270):
+        half = math.radians(degrees) / 2  # Rz(yaw) @ Rx(pi): the hand upside down
+        down = Pose(position=(0.0, 0.0, 0.0), quat_wxyz=(0.0, math.cos(half), math.sin(half), 0.0))
+        templates.append(
+            RegionTemplate(
+                family=f"top_{degrees}",
+                strategy="top",
+                origin=identity,
+                offset=down,
+                position_bounds=exact,
+                rotation_bounds=exact,
+            )
+        )
+    return templates
+
+
+with RobotContext(package.description, runtime) as ctx:
+    observed = next(o.known_pose() for o in ctx.snapshot().objects if o.name == "box")
+    body = GraspRegion("body", Primitive("box", (SIDE, SIDE, SIDE)), strategies=("top",))
+    box = GraspObject("box", observed, (body,))
+    # Backed off 8 cm along the hand's approach axis: the distance the grasp then
+    # approaches in a straight line.
+    regions = grasp_regions(box, profile, top_grasps, approach_m=0.08)
+    spec = regions.spec(support="table", normal=(0.0, 0.0, 1.0), lift_m=0.06, clearance_m=0.005)
+    result = run_skill(ctx, grasp(ctx, planner, spec, check_planner=checker), max_ticks=200_000)
+
+print(result.state.value)
+for stage in result.stages:
+    print(f"{stage.name:10} {'ok' if stage.succeeded else 'failed':7} {stage.evidence.value}")
+```
+
+It prints `succeeded`, then each stage with its outcome and the kind of evidence it
+used:
+
+```text
+succeeded
+preflight  ok      planned
+open       ok      portable
+pregrasp   ok      commanded
+approach   ok      commanded
+close      ok      portable
+obstructed ok      portable
+attach     ok      planned
+lift       ok      commanded
+acquired   ok      portable
+restrict   ok      planned
+clear      ok      planned
+retained   ok      portable
+```
+
+The kinds of evidence are those of [Evidence](#evidence). The grasps are exact poses (each bound is zero), so the planner must reach
+one of the four. The arm is UR-class, so the planner solves its inverse kinematics in
+closed form. CI runs this same example from the built wheel in a clean environment and
+requires this output.
+
 ## Grasping a can with Geodude
 
 From a clone, [uv](https://docs.astral.sh/uv/) installs ssrobot's MuJoCo and planning

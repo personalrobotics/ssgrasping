@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+The README opens its examples with a grasp and lift that runs from a clean install, with
+no checkout: a 5 cm box on ssrobot's UR5-like example arm (ssrobot 0.1.1's
+`ssrobot.demo.example_files("ur5_like")`), with a hand-written `GraspingProfile` and
+`TemplateSource` (personalrobotics/ssgrasping#62). CI runs it from the built wheel in a
+clean environment and requires the output the README states. The development
+environment takes ssrobot 0.1.1.
+
 ssrobot now comes from PyPI: the dependency is `ssrobot>=0.1.0,<0.2` instead of a Git
 commit, and the lock takes ssrobot 0.1.0, the release checked against this package
 (personalrobotics/ssgrasping#62). A 0.x minor release of ssrobot may change its

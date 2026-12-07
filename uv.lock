@@ -1015,7 +1015,7 @@ dev = [
     { name = "pytest", specifier = ">=8.3" },
     { name = "ruff", specifier = ">=0.8" },
     { name = "ssgrasping", extras = ["sstsr"] },
-    { name = "ssrobot", extras = ["mujoco", "planning"], specifier = ">=0.1.0,<0.2" },
+    { name = "ssrobot", extras = ["mujoco", "planning"], specifier = ">=0.1.1,<0.2" },
 ]
 
 [[package]]
@@ -1052,11 +1052,11 @@ wheels = [
 
 [[package]]
 name = "ssrobot"
-version = "0.1.0"
+version = "0.1.1"
 source = { registry = "https://pypi.org/simple" }
-sdist = { url = "https://files.pythonhosted.org/packages/6e/46/ab9fc98b4fe69d90880f53c8384b57a8a512667a98f4026d6a582c18dc3c/ssrobot-0.1.0.tar.gz", hash = "sha256:d3b0aa8cb89bb771e337482b34aa17b496c0e2cb94e3055551e6277c3d91a62f", size = 1202292, upload-time = "2026-12-06T21:12:11.484Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/78/ac/0853576ddca1eb7fb3b7827491a5f8141e7bdf36d65f4bb56c7a5cfae9a4/ssrobot-0.1.1.tar.gz", hash = "sha256:8e219e5813bb8dece8758145e1a32d20a9c72a2f30d9da5f5fb44124cf633f75", size = 1206499, upload-time = "2026-12-07T13:37:15.746Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/b7/ef/1547245afb1efc67c8eef21dfc1080e9a776910b6f9ef85eeab88641455d/ssrobot-0.1.0-py3-none-any.whl", hash = "sha256:639115be7097b8ca662e62c019368b991474e61488be8040d09a2999407f9f58", size = 288620, upload-time = "2026-12-06T21:12:09.987Z" },
+    { url = "https://files.pythonhosted.org/packages/fd/d3/433d0e6871949037eaa1ad807647d1157d201939c5e83d068724c0f7bae4/ssrobot-0.1.1-py3-none-any.whl", hash = "sha256:55170313942441c51cba2ed67d7791e807954802af54e0beb130263130ebc084", size = 294904, upload-time = "2026-12-07T13:37:14.339Z" },
 ]
 
 [package.optional-dependencies]
