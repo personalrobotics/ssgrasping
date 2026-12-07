@@ -970,7 +970,7 @@ ssik = [
 
 [[package]]
 name = "ssgrasping"
-version = "0.0.1"
+version = "0.1.0rc1"
 source = { editable = "." }
 dependencies = [
     { name = "ssrobot" },

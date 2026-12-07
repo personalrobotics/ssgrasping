@@ -9,8 +9,9 @@ name: Release
 #
 # To release: in a pull request, set the version in pyproject.toml and the tag its PyPI
 # description links to (`v` plus the version, in the fancy-pypi-readme substitutions),
-# relock (`uv lock`), and, for a release, turn CHANGELOG.md's Unreleased section into the
-# version's dated section (`## X.Y.Z — YYYY-MM-DD`), keeping its known limitations. After
+# relock (`uv lock`), and name CHANGELOG.md's Unreleased section for the version, keeping
+# its known limitations: `## X.Y.Z — Unreleased` for a release candidate, the dated
+# `## X.Y.Z — YYYY-MM-DD` for a release. After
 # it merges, tag that commit on main with an annotated tag `git tag -a vX.Y.Z[rcN]` and
 # push the tag. Each publish job waits in its protected environment (testpypi or pypi)
 # until a maintainer approves it.
