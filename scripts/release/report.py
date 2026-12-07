@@ -8,8 +8,9 @@ variables from the environment. Refuses unless every check that installed ssgras
 installed the wheel or sdist that will be uploaded, and each check reported and passed.
 The report names the source commit, the artifacts and their hashes, the declared
 dependencies and the versions each check installed, the boundary reports, the public API
-checks, the README example's output, the resolution on each supported Python, and the
-known limitations from CHANGELOG.md. Standard library only.
+checks, the README example's output, ADA's grasp-and-lift evidence from the tests, the
+resolution on each supported Python, and the known limitations from CHANGELOG.md.
+Standard library only.
 """
 
 from __future__ import annotations
@@ -58,6 +59,42 @@ def _api(where: str, report: dict[str, Any]) -> dict[str, Any]:
     if report["problems"] or not typecheck.get("ok"):
         raise SystemExit(f"{where}: the public API check failed: {report['problems']}")
     return report
+
+
+ADA = "test_ada_grasps_and_lifts_under_its_declaration/ada_grasp.json"
+
+
+def _ada(root: Path) -> dict[str, Any]:
+    """The second robot's evidence: ADA's bare-hand grasp and lift, as each Python's run of
+    the tests on this commit recorded it (#47). Its ``assumed`` case must succeed."""
+    runs: dict[str, Any] = {}
+    for evidence in sorted(root.glob("evidence-py*")):
+        path = evidence / ADA
+        if not path.is_file():
+            raise SystemExit(f"{evidence.name} has no {ADA}")
+        record = _load(path)
+        if record["assumed"]["state"] != "succeeded":
+            raise SystemExit(f"{evidence.name}: ADA's assumed grasp {record['assumed']['state']}")
+        runs[evidence.name.removeprefix("evidence-py")] = {
+            "sha256": hashlib.sha256(path.read_bytes()).hexdigest(),
+            "package": record["package"],
+            "cases": {
+                case: {
+                    "state": record[case]["state"],
+                    "stages": [stage["name"] for stage in record[case]["stages"]],
+                    "assumed": record[case]["assumed"],
+                }
+                for case in ("default", "refused", "assumed")
+            },
+        }
+    if not runs:
+        raise SystemExit("no test evidence: ADA's grasp and lift did not run")
+    # The outcomes must agree across Pythons. The files themselves may not: a criterion's
+    # value can differ in its last digits between interpreters' dependency sets, and the
+    # hashes keep that visible.
+    if len({json.dumps(run["cases"], sort_keys=True) for run in runs.values()}) != 1:
+        raise SystemExit("ADA's grasp outcomes differ between Python versions")
+    return {"evidence": ADA, "python": runs}
 
 
 def _limitations(version: str, index: str) -> tuple[str, list[str]]:
@@ -144,6 +181,7 @@ def main(artifacts_dir: str, out: str) -> None:
             "wheel": {"wheel": the_wheel, **wheel_checks},
             "sdist": {"sdist": the_sdist, **sdist_checks},
             "readme": {"images": len(readme["images"]), "links": len(readme["links"])},
+            "ada": _ada(root),
         },
         "known_limitations": limitations,
         "known_limitations_from": section,
