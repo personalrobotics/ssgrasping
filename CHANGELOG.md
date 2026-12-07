@@ -5,6 +5,11 @@ limitations; the release report repeats them with the exact artifacts they apply
 
 ## Unreleased
 
+The release report records ADA's bare-hand grasp and lift (#47) as second-robot
+evidence, from the tests each supported Python ran on the release's commit, and refuses
+a release whose ADA grasp fails or whose outcomes differ between Pythons
+(personalrobotics/ssgrasping#62).
+
 The README's *Stability before 1.0* classifies every public name as supported or
 provisional, and says what a 0.x minor release may change in each
 (personalrobotics/ssgrasping#62). The skills, their specs and results, and object
