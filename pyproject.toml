@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "ssgrasping"
-version = "0.1.0rc1"
+version = "0.1.0"
 description = "Robot-neutral grasping and manipulation skills over ssrobot: pick, place, drop into a container, retract, guarded moves, and grasp checks"
 dynamic = ["readme"]
 requires-python = ">=3.11"
@@ -53,19 +53,19 @@ path = "README.md"
 
 [[tool.hatch.metadata.hooks.fancy-pypi-readme.substitutions]]
 pattern = '(src|srcset)="(?!https?://)([^"]+)"'
-replacement = '\1="https://raw.githubusercontent.com/personalrobotics/ssgrasping/v0.1.0rc1/\2"'
+replacement = '\1="https://raw.githubusercontent.com/personalrobotics/ssgrasping/v0.1.0/\2"'
 
 [[tool.hatch.metadata.hooks.fancy-pypi-readme.substitutions]]
 pattern = '(!\[[^\]]*\]\()(?!https?://)([^)]+)\)'
-replacement = '\1https://raw.githubusercontent.com/personalrobotics/ssgrasping/v0.1.0rc1/\2)'
+replacement = '\1https://raw.githubusercontent.com/personalrobotics/ssgrasping/v0.1.0/\2)'
 
 [[tool.hatch.metadata.hooks.fancy-pypi-readme.substitutions]]
 pattern = '\]\(#([^)]+)\)'
-replacement = '](https://github.com/personalrobotics/ssgrasping/blob/v0.1.0rc1/README.md#\1)'
+replacement = '](https://github.com/personalrobotics/ssgrasping/blob/v0.1.0/README.md#\1)'
 
 [[tool.hatch.metadata.hooks.fancy-pypi-readme.substitutions]]
 pattern = '\]\((?!https?://|#)([^)]+)\)'
-replacement = '](https://github.com/personalrobotics/ssgrasping/blob/v0.1.0rc1/\1)'
+replacement = '](https://github.com/personalrobotics/ssgrasping/blob/v0.1.0/\1)'
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/ssgrasping"]
