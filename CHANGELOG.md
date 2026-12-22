@@ -6,11 +6,11 @@ limitations; the release report repeats them with the exact artifacts they apply
 ## Unreleased
 
 - **Changed:** `GraspSpec`, `PlaceSpec` and `DropSpec`'s `line_tolerance_m` defaults to
-  2e-3, from 1e-3. ssrobot's `CBiRRT` now keeps a path constraint exactly: it plans an
-  offset line narrowed by its 1e-3 membership band and refuses one no wider than twice
-  the band (`constraint_width`, personalrobotics/ssrobot#338), so a 1 mm line no longer
-  plans. A 2 mm line plans the motions a 1 mm line planned before, now guaranteed inside
-  it.
+  3e-3, from 1e-3. ssrobot's `CBiRRT` now keeps a path constraint exactly: it plans an
+  offset line, and the region at its end, narrowed by two of its 1e-3 membership bands,
+  and refuses one too thin for that (`constraint_width`,
+  personalrobotics/ssrobot#338), so a 1 mm line no longer plans. A 3 mm line plans the
+  corridor a 1 mm line planned before, now guaranteed inside the declared line.
 
 ## 0.1.0 — 2026-12-07
 
