@@ -3,6 +3,15 @@
 Each release's changes to the public surface. A release's section names its known
 limitations; the release report repeats them with the exact artifacts they apply to.
 
+## Unreleased
+
+- **Changed:** `GraspSpec`, `PlaceSpec` and `DropSpec`'s `line_tolerance_m` defaults to
+  2e-3, from 1e-3. ssrobot's `CBiRRT` now keeps a path constraint exactly: it plans an
+  offset line narrowed by its 1e-3 membership band and refuses one no wider than twice
+  the band (`constraint_width`, personalrobotics/ssrobot#338), so a 1 mm line no longer
+  plans. A 2 mm line plans the motions a 1 mm line planned before, now guaranteed inside
+  it.
+
 ## 0.1.0 — 2026-12-07
 
 The release report records ADA's bare-hand grasp and lift (#47) as second-robot
