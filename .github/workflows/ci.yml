@@ -111,7 +111,7 @@ jobs:
       - name: The README's box example runs from the installed wheel
         run: |
           uv venv --no-project clean-example
-          uv pip install --python clean-example "$(ls dist/*.whl)" "ssrobot[mujoco,planning]>=0.1.1,<0.2"
+          uv pip install --python clean-example "$(ls dist/*.whl)" "ssrobot[mujoco,planning]>=0.1.3,<0.2"
           uv pip list --python clean-example
           status=0
           python3 scripts/release/readme_example.py clean-example/bin/python "$RUNNER_TEMP/readme-example" || status=$?
@@ -122,7 +122,7 @@ jobs:
       - name: The installed wheel's public API and types
         run: |
           uv venv --no-project clean-api
-          uv pip install --python clean-api "$(ls dist/*.whl)[sstsr]" "ssrobot[mujoco,planning]>=0.1.1,<0.2" "mypy==2.4.0"
+          uv pip install --python clean-api "$(ls dist/*.whl)[sstsr]" "ssrobot[mujoco,planning]>=0.1.3,<0.2" "mypy==2.4.0"
           clean-api/bin/python scripts/check_public_api.py --installed --typecheck --report artifacts/installed-wheel/public-api.json
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         if: always()

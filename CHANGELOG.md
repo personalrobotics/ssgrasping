@@ -11,6 +11,8 @@ limitations; the release report repeats them with the exact artifacts they apply
   and refuses one too thin for that (`constraint_width`,
   personalrobotics/ssrobot#338), so a 1 mm line no longer plans. A 3 mm line plans the
   corridor a 1 mm line planned before, now guaranteed inside the declared line.
+- **Changed:** requires ssrobot 0.1.3, the release that narrows the line; its tests, CI
+  and the README's install line require `ssrobot[mujoco,planning]>=0.1.3`.
 
 ## 0.1.0 — 2026-12-07
 
