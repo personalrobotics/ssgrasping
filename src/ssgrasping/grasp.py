@@ -145,8 +145,10 @@ class GraspSpec:
     """The deadline on each gripper command, on the runtime clock: a failure bound, not a
     settle. A command ends when the fingers' motion ends; one that has not by then fails
     its stage (``timed_out``)."""
-    line_tolerance_m: float = 1e-3
-    """Position tolerance of the straight approach and lift."""
+    line_tolerance_m: float = 3e-3
+    """Position tolerance of the straight approach and lift: 3 mm, so ssrobot's ``CBiRRT``,
+    which plans a line narrowed by two of its 1e-3 membership bands and validates the
+    original exactly, plans the 1 mm corridor it did before (ssrobot#338)."""
     lift_scaling: float = 1.0
     """The fraction of the joints' velocity and acceleration limits the lift, the first
     motion carrying the object, is planned at: as ``PlaceSpec.carry_scaling`` and

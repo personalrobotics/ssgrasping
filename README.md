@@ -314,7 +314,7 @@ pregrasp might in principle have succeeded.
 ssgrasping and ssrobot's MuJoCo and planning integrations install from PyPI:
 
 ```sh
-pip install ssgrasping "ssrobot[mujoco,planning]>=0.1.1"
+pip install ssgrasping "ssrobot[mujoco,planning]>=0.1.3"
 ```
 
 ssrobot ships a six-joint example arm with UR5's kinematics and a parallel gripper, by a

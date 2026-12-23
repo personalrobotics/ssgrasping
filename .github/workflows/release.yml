@@ -92,10 +92,10 @@ jobs:
           uv venv --no-project clean-sdist-sstsr
           uv pip install --python clean-sdist-sstsr "${s}[sstsr]"
           uv venv --no-project clean-sdist-example
-          uv pip install --python clean-sdist-example "$s" "ssrobot[mujoco,planning]>=0.1.1,<0.2"
+          uv pip install --python clean-sdist-example "$s" "ssrobot[mujoco,planning]>=0.1.3,<0.2"
           uv pip list --python clean-sdist-example
           uv venv --no-project clean-sdist-api
-          uv pip install --python clean-sdist-api "${s}[sstsr]" "ssrobot[mujoco,planning]>=0.1.1,<0.2" "mypy==2.4.0"
+          uv pip install --python clean-sdist-api "${s}[sstsr]" "ssrobot[mujoco,planning]>=0.1.3,<0.2" "mypy==2.4.0"
       - name: Checks from the installed sdist
         run: |
           out=artifacts/sdist-check
@@ -303,7 +303,7 @@ jobs:
           python3 -m venv fresh
           python3 -m venv fresh-sstsr
           python3 -m venv fresh-example
-          ssrobot='ssrobot[mujoco,planning]>=0.1.1,<0.2'
+          ssrobot='ssrobot[mujoco,planning]>=0.1.3,<0.2'
           if [ "$INDEX" = testpypi ]; then
             # Only ssgrasping comes from TestPyPI, and must be the verified file; its
             # dependencies come from PyPI alone.

@@ -150,7 +150,7 @@ class PlaceSpec:
     """How long after the transfer the arm may take to be observed at rest before the
     guarded descent, which tares on the settled wrist, fails: a failure bound, not a
     wait."""
-    line_tolerance_m: float = 1e-3
+    line_tolerance_m: float = 3e-3
     carry_scaling: float = 1.0
     """The fraction of the joints' velocity and acceleration limits the transfer, made
     while holding the object, is planned at: a held object can slip from a grasp that

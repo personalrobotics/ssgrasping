@@ -122,7 +122,7 @@ class DropSpec:
     """The deadline on each gripper command, on the runtime clock: a failure bound, not a
     settle. A command ends when the fingers' motion ends; one that has not by then fails
     its stage (``timed_out``)."""
-    line_tolerance_m: float = 1e-3
+    line_tolerance_m: float = 3e-3
     carry_scaling: float = 1.0
     """The fraction of the joints' velocity and acceleration limits the transfer, made
     while holding the object, is planned at: a held object can slip from a grasp that
