@@ -3,7 +3,11 @@
 Each release's changes to the public surface. A release's section names its known
 limitations; the release report repeats them with the exact artifacts they apply to.
 
-## Unreleased
+## 0.1.1 — 2026-12-22
+
+Offset lines plan 3 mm wide, on ssrobot 0.1.3, which keeps a path constraint exactly
+(personalrobotics/ssrobot#338). ADA's grasp and lift plan the corridor they planned
+before, with the same outcomes.
 
 - **Changed:** `GraspSpec`, `PlaceSpec` and `DropSpec`'s `line_tolerance_m` defaults to
   3e-3, from 1e-3. ssrobot's `CBiRRT` now keeps a path constraint exactly: it plans an
@@ -13,6 +17,32 @@ limitations; the release report repeats them with the exact artifacts they apply
   corridor a 1 mm line planned before, now guaranteed inside the declared line.
 - **Changed:** requires ssrobot 0.1.3, the release that narrows the line; its tests, CI
   and the README's install line require `ssrobot[mujoco,planning]>=0.1.3`.
+
+### Compatibility
+
+- ssgrasping 0.1.0's default 1 mm lines are refused by ssrobot 0.1.3 and later
+  (`constraint_width`); upgrade both together. A spec that set `line_tolerance_m`
+  explicitly needs more than 2 mm on ssrobot 0.1.3.
+
+### Known limitations
+
+- Simulation only: the skills are demonstrated in MuJoCo, and are checked on Linux x86-64
+  with Python 3.11 to 3.13. Physical robots, perception, and learned policies are not
+  supported; they depend on ssrobot's hardware runtimes and policy execution.
+- On ADA, only `grasp` and its lift are demonstrated, on the bare-hand package in open
+  space, with `acquired` and `retained` unobserved (#47). `place` and `drop` are not
+  supported: the planner's held geometry is not conservative once the JACO2 seats the
+  object in its palm (personalrobotics/ssrobot#242).
+- `placed` and `landed` are recorded `unobserved`; the simulator's privileged poses score
+  them only as evaluations, never as evidence. Transition estimates for `acquired` and
+  `released` are planned (#28).
+- A gripper command is checked only where the fingers end, not along their sweep.
+- `landing` waits a fixed `land_ns`, not for observed rest: in MuJoCo a cylinder lying on
+  a bin's floor never comes to rest (google-deepmind/mujoco#3748, #36).
+- Recovery from a failed stage is the application's: a skill stops and reports the
+  object's state conservatively.
+- The API is provisional before 1.0: a 0.x minor release may change it without
+  deprecation.
 
 ## 0.1.0 — 2026-12-07
 
